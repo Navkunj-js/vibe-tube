@@ -1,0 +1,340 @@
+/* Fixed bottom playback controls bar */
+.music-controls-bar {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  height: 90px;
+  background-color: var(--bg-secondary);
+  border-top: 1px solid var(--border-color);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 24px;
+  z-index: 200;
+  box-shadow: 0 -8px 24px rgba(0, 0, 0, 0.15);
+  transition: var(--transition-smooth);
+}
+
+/* Left part: Song details */
+.controls-song-info {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 25%;
+  min-width: 180px;
+}
+
+.controls-thumbnail {
+  width: 56px;
+  height: 56px;
+  border-radius: var(--border-radius-sm);
+  object-fit: cover;
+  border: 1px solid var(--border-color);
+}
+
+.controls-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  overflow: hidden;
+}
+
+.controls-title {
+  font-size: 13.5px;
+  font-weight: 600;
+  color: var(--text-primary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.controls-artist {
+  font-size: 11px;
+  color: var(--text-secondary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.controls-like-btn {
+  font-size: 16px;
+  color: var(--text-tertiary);
+  padding: 6px;
+}
+
+.controls-like-btn.liked {
+  color: var(--accent-red);
+}
+
+/* Center part: Playback controls and progress */
+.controls-center-panel {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  width: 45%;
+  max-width: 600px;
+}
+
+.playback-buttons {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.btn-ctrl {
+  color: var(--text-secondary);
+  font-size: 16px;
+  width: 32px;
+  height: 32px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  transition: var(--transition-fast);
+}
+
+.btn-ctrl:hover {
+  color: var(--text-primary);
+  background-color: var(--bg-tertiary);
+}
+
+.btn-ctrl.active {
+  color: var(--accent-red);
+}
+
+.btn-ctrl.btn-play-pause {
+  font-size: 20px;
+  width: 42px;
+  height: 42px;
+  background-color: var(--text-primary);
+  color: var(--bg-primary);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+}
+
+.btn-ctrl.btn-play-pause:hover {
+  transform: scale(1.06);
+  background-color: var(--text-primary);
+  filter: brightness(1.1);
+}
+
+/* Progress Slider Bar */
+.progress-slider-container {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+}
+
+.time-stamp {
+  font-size: 11px;
+  color: var(--text-tertiary);
+  width: 35px;
+  text-align: center;
+}
+
+.slider-bar-wrapper {
+  flex: 1;
+  height: 4px;
+  background-color: var(--bg-tertiary);
+  border-radius: var(--border-radius-sm);
+  position: relative;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+}
+
+.slider-bar-wrapper:hover {
+  height: 6px;
+}
+
+.slider-progress {
+  height: 100%;
+  background-color: var(--text-primary);
+  border-radius: var(--border-radius-sm);
+  position: relative;
+}
+
+.slider-bar-wrapper:hover .slider-progress {
+  background-color: var(--accent-red);
+}
+
+.slider-handle {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background-color: white;
+  position: absolute;
+  right: -5px;
+  top: 50%;
+  transform: translateY(-50%);
+  opacity: 0;
+  transition: opacity 0.15s ease;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.3);
+}
+
+.slider-bar-wrapper:hover .slider-handle {
+  opacity: 1;
+}
+
+/* Right part: Volume and Actions */
+.controls-right-panel {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 16px;
+  width: 25%;
+  min-width: 160px;
+}
+
+.volume-control-wrapper {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 120px;
+}
+
+.volume-slider {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 100%;
+  height: 4px;
+  border-radius: var(--border-radius-sm);
+  background-color: var(--bg-tertiary);
+  outline: none;
+  cursor: pointer;
+}
+
+.volume-slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--text-primary);
+  transition: background 0.15s ease;
+}
+
+.volume-slider::-webkit-slider-thumb:hover {
+  background: var(--accent-red);
+}
+
+.btn-queue {
+  font-size: 16px;
+  color: var(--text-secondary);
+}
+
+.btn-queue:hover {
+  color: var(--text-primary);
+}
+
+.btn-queue.active {
+  color: var(--accent-red);
+}
+
+/* Responsive tweaks */
+@media (max-width: 768px) {
+  .music-controls-bar {
+    bottom: 60px !important; /* Float just above bottom navigation */
+    height: 64px;
+    padding: 0 12px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    box-shadow: 0 -4px 16px rgba(0,0,0,0.2);
+  }
+  
+  .controls-song-info {
+    width: 65%;
+    min-width: 0;
+  }
+
+  .controls-thumbnail {
+    width: 44px;
+    height: 44px;
+  }
+
+  .controls-title {
+    font-size: 12.5px;
+  }
+
+  .controls-artist {
+    font-size: 10px;
+  }
+
+  .controls-like-btn {
+    display: none; /* Hide on mobile miniplayer to save space */
+  }
+
+  .controls-center-panel {
+    width: 35%;
+    max-width: none;
+    gap: 0;
+    flex-direction: row;
+    justify-content: flex-end;
+    align-items: center;
+  }
+
+  .playback-buttons {
+    gap: 12px;
+    display: flex;
+    align-items: center;
+  }
+
+  /* Actually on mobile mini player we only need Play/Pause and Next */
+  .playback-buttons button[title="Shuffle"],
+  .playback-buttons button[title="Repeat/Loop"],
+  .playback-buttons button[title="Previous"] {
+    display: none !important;
+  }
+
+  .btn-ctrl.btn-play-pause {
+    width: 36px;
+    height: 36px;
+    font-size: 16px;
+  }
+
+  .btn-ctrl {
+    width: 28px;
+    height: 28px;
+    font-size: 14px;
+  }
+
+  /* Progress slider collapses to a sleek 3px top border tracker */
+  .progress-slider-container {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    width: 100%;
+    height: 3px;
+    margin: 0;
+    padding: 0;
+    gap: 0;
+  }
+
+  .progress-slider-container .time-stamp {
+    display: none !important;
+  }
+
+  .slider-bar-wrapper {
+    height: 3px !important;
+    border-radius: 0 !important;
+    cursor: default;
+  }
+
+  .slider-progress {
+    border-radius: 0 !important;
+    background-color: var(--accent-red) !important;
+  }
+
+  .slider-handle {
+    display: none !important; /* Hide circular thumb on mobile tracker */
+  }
+
+  /* Hide volume settings on phone viewport */
+  .controls-right-panel {
+    display: none !important;
+  }
+}

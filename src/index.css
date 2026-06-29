@@ -1,0 +1,179 @@
+/* Global variables and modern design system */
+:root {
+  /* HSL tailored color palette */
+  --accent-red: hsl(355, 90%, 55%);
+  --accent-red-hover: hsl(355, 90%, 48%);
+  --accent-red-glow: hsla(355, 90%, 55%, 0.25);
+  
+  --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Oxygen', 'Ubuntu', 'Cantarell', 'Fira Sans', 'Droid Sans', sans-serif;
+  --transition-smooth: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
+  --transition-fast: all 0.15s ease;
+  
+  --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.08);
+  --shadow-md: 0 8px 24px rgba(0, 0, 0, 0.12);
+  --shadow-lg: 0 16px 40px rgba(0, 0, 0, 0.2);
+  
+  --border-radius-sm: 6px;
+  --border-radius-md: 12px;
+  --border-radius-lg: 20px;
+  --border-radius-xl: 30px;
+}
+
+/* Light Theme Variables */
+[data-theme='light'] {
+  --bg-primary: hsl(220, 20%, 97%);
+  --bg-secondary: hsl(0, 0%, 100%);
+  --bg-tertiary: hsl(220, 14%, 93%);
+  --bg-sidebar: hsl(220, 20%, 97%);
+  
+  --text-primary: hsl(220, 30%, 10%);
+  --text-secondary: hsl(220, 15%, 40%);
+  --text-tertiary: hsl(220, 10%, 60%);
+  
+  --border-color: hsl(220, 14%, 90%);
+  --glass-bg: rgba(255, 255, 255, 0.7);
+  --glass-border: rgba(255, 255, 255, 0.4);
+  --glass-blur: blur(20px);
+  --card-bg: hsl(0, 0%, 100%);
+  --card-hover-bg: hsl(220, 10%, 95%);
+}
+
+/* Dark Theme Variables (Obsidian Default) */
+[data-theme='dark'] {
+  --bg-primary: hsl(220, 15%, 8%);
+  --bg-secondary: hsl(220, 15%, 12%);
+  --bg-tertiary: hsl(220, 12%, 18%);
+  --bg-sidebar: hsl(220, 15%, 8%);
+  
+  --text-primary: hsl(0, 0%, 98%);
+  --text-secondary: hsl(220, 10%, 75%);
+  --text-tertiary: hsl(220, 8%, 55%);
+  
+  --border-color: hsl(220, 12%, 16%);
+  --glass-bg: rgba(13, 17, 23, 0.75);
+  --glass-border: rgba(255, 255, 255, 0.08);
+  --glass-blur: blur(20px);
+  --card-bg: hsl(220, 15%, 12%);
+  --card-hover-bg: hsl(220, 12%, 16%);
+}
+
+/* Base resets */
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  font-family: var(--font-sans);
+  background-color: var(--bg-primary);
+  color: var(--text-primary);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  overflow-x: hidden;
+  transition: background-color 0.4s ease, color 0.4s ease;
+}
+
+html, body, #root {
+  height: 100%;
+  width: 100%;
+}
+
+/* Typography elements */
+h1, h2, h3, h4, h5, h6 {
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  line-height: 1.25;
+}
+
+/* Custom premium scrollbar */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: var(--bg-primary);
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--bg-tertiary);
+  border-radius: var(--border-radius-sm);
+  border: 2px solid var(--bg-primary);
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: var(--text-tertiary);
+}
+
+/* Loading Skeleton Animation */
+@keyframes skeleton-loading {
+  0% {
+    background-color: var(--bg-tertiary);
+  }
+  50% {
+    background-color: var(--border-color);
+  }
+  100% {
+    background-color: var(--bg-tertiary);
+  }
+}
+
+.skeleton {
+  animation: skeleton-loading 1.5s infinite ease-in-out;
+  border-radius: var(--border-radius-md);
+}
+
+/* Spinning animation for Vinyl */
+@keyframes spin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.spin-slow {
+  animation: spin 20s linear infinite;
+}
+
+.spin-paused {
+  animation-play-state: paused !important;
+}
+
+/* Equalizer bounce animation */
+@keyframes bounce {
+  10% {
+    height: 30%;
+  }
+  30% {
+    height: 100%;
+  }
+  60% {
+    height: 50%;
+  }
+  80% {
+    height: 75%;
+  }
+  100% {
+    height: 60%;
+  }
+}
+
+.equalizer-bar {
+  animation: bounce 1.2s ease-in-out infinite alternate;
+}
+
+/* Button & interactive animations */
+button {
+  cursor: pointer;
+  border: none;
+  background: none;
+  font-family: var(--font-sans);
+  transition: var(--transition-fast);
+}
+
+input {
+  font-family: var(--font-sans);
+}
