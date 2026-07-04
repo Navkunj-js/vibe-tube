@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useRef } from 'react';
 import axios from 'axios';
+import { Music, Sun, Moon, Flame, Heart, History, Disc, X, AlertTriangle, ListMusic, ListPlus, Maximize2, Plus } from 'lucide-react';
 import './App.css';
 import SearchBar from './components/SearchBar';
 import SongList from './components/SongList';
@@ -18,7 +19,7 @@ function App() {
   const [error, setError] = useState('');
   
   // Tab Routing
-  const [activeTab, setActiveTab] = useState('home'); // home, history, liked, now-playing
+  const [activeTab, setActiveTab] = useState('home'); // home, history, liked, now-playing, playlist-*
   const [category, setCategory] = useState('All');
   const [mockMode, setMockMode] = useState(false);
   const [theme, setTheme] = useState(() => localStorage.getItem('theme') || 'dark');
@@ -50,6 +51,22 @@ function App() {
     return saved ? JSON.parse(saved) : ['Lofi Girl', 'Rick Astley', 'Synthwave'];
   });
 
+  // Custom Playlists & Comments & Video Mode states
+  const [playlists, setPlaylists] = useState(() => {
+    const saved = localStorage.getItem('playlists');
+    return saved ? JSON.parse(saved) : [
+      { name: 'My Chill Beats', songs: MOCK_TRENDING_VIDEOS.slice(0, 3) }
+    ];
+  });
+  const [commentsMap, setCommentsMap] = useState(() => {
+    const saved = localStorage.getItem('comments_map');
+    return saved ? JSON.parse(saved) : {};
+  });
+  const [searchDuration, setSearchDuration] = useState('any'); // any, short, medium, long
+  const [searchSort, setSearchSort] = useState('relevance'); // relevance, viewCount, date, rating
+  const [recommendations, setRecommendations] = useState([]);
+  const [playlistModalSong, setPlaylistModalSong] = useState(null);
+
   const playerRef = useRef(null);
 
   // Apply theme attributes
@@ -70,6 +87,14 @@ function App() {
   useEffect(() => {
     localStorage.setItem('search_history', JSON.stringify(searchHistory));
   }, [searchHistory]);
+
+  useEffect(() => {
+    localStorage.setItem('playlists', JSON.stringify(playlists));
+  }, [playlists]);
+
+  useEffect(() => {
+    localStorage.setItem('comments_map', JSON.stringify(commentsMap));
+  }, [commentsMap]);
 
   // Fetch Trending Music on Start
   useEffect(() => {
@@ -177,14 +202,26 @@ function App() {
     }
   };
 
+  // Helper: Parse Duration
+  const parseDurationToSeconds = (durStr) => {
+    if (!durStr) return 0;
+    const parts = durStr.split(':').map(Number);
+    if (parts.length === 3) return parts[0] * 3600 + parts[1] * 60 + parts[2];
+    if (parts.length === 2) return parts[0] * 60 + parts[1];
+    return parts[0] || 0;
+  };
+
   // Search Music Tracks
-  const searchSongs = async (query) => {
+  const searchSongs = async (query, durationOverride, sortOverride) => {
     if (!query.trim()) return;
 
     setLoading(true);
     setError('');
     setSearchTerm(query);
     setActiveTab('home');
+
+    const durationFilter = durationOverride !== undefined ? durationOverride : searchDuration;
+    const sortFilter = sortOverride !== undefined ? sortOverride : searchSort;
 
     // Sync to history
     setSearchHistory((prev) => {
@@ -194,7 +231,33 @@ function App() {
 
     if (mockMode) {
       setTimeout(() => {
-        setSongs(getMockSearchResults(query));
+        let mockResults = getMockSearchResults(query);
+        
+        // Filter by duration in mock mode
+        if (durationFilter === 'short') {
+          mockResults = mockResults.filter((s) => parseDurationToSeconds(s.duration) < 240);
+        } else if (durationFilter === 'medium') {
+          mockResults = mockResults.filter((s) => {
+            const secs = parseDurationToSeconds(s.duration);
+            return secs >= 240 && secs <= 1200;
+          });
+        } else if (durationFilter === 'long') {
+          mockResults = mockResults.filter((s) => parseDurationToSeconds(s.duration) > 1200);
+        }
+
+        // Sort in mock mode
+        if (sortFilter === 'viewCount') {
+          const parseViews = (viewsStr) => {
+            if (!viewsStr) return 0;
+            const multiplier = viewsStr.endsWith('M') ? 1000000 : viewsStr.endsWith('K') ? 1000 : 1;
+            return parseFloat(viewsStr) * multiplier;
+          };
+          mockResults.sort((a, b) => parseViews(b.viewCount) - parseViews(a.viewCount));
+        } else if (sortFilter === 'date') {
+          mockResults.sort((a, b) => new Date(b.publishedAt) - new Date(a.publishedAt));
+        }
+        
+        setSongs(mockResults);
         setLoading(false);
       }, 400);
       return;
@@ -202,15 +265,24 @@ function App() {
 
     try {
       // Fetch matching music clips
+      const queryParams = {
+        part: 'snippet',
+        q: `${query} music`, // Append music keyword to prioritize audio tracks
+        type: 'video',
+        videoCategoryId: '10',
+        maxResults: 15,
+        key: API_KEY,
+      };
+
+      if (durationFilter !== 'any') {
+        queryParams.videoDuration = durationFilter;
+      }
+      if (sortFilter !== 'relevance') {
+        queryParams.order = sortFilter;
+      }
+
       const response = await axios.get('https://www.googleapis.com/youtube/v3/search', {
-        params: {
-          part: 'snippet',
-          q: `${query} music`, // Append music keyword to prioritize audio tracks
-          type: 'video',
-          videoCategoryId: '10',
-          maxResults: 15,
-          key: API_KEY,
-        },
+        params: queryParams,
       });
 
       const videoIds = response.data.items.map((item) => item.id.videoId).join(',');
@@ -387,6 +459,182 @@ function App() {
     setSearchHistory((prev) => prev.filter((i) => i !== item));
   };
 
+
+
+  // COMMENTS SYSTEM HELPERS
+  const getCommentsForSong = (songId) => {
+    if (commentsMap[songId]) return commentsMap[songId];
+    return [
+      { author: 'MelodySeeker', text: 'This production quality here is top-notch. Added to my favorites!', date: '2 days ago' },
+      { author: 'AcousticSoul', text: 'Perfect tune for studying or relaxing. Thanks for compiling this.', date: '1 week ago' },
+      { author: 'VibeStation', text: 'An absolute masterpiece! Loop button is active.', date: '2 weeks ago' }
+    ];
+  };
+
+  const handleAddComment = (songId, text) => {
+    if (!text.trim()) return;
+    const newComment = {
+      author: 'You',
+      text: text.trim(),
+      date: 'Just now'
+    };
+    setCommentsMap((prev) => {
+      const existing = prev[songId] || [
+        { author: 'MelodySeeker', text: 'This production quality here is top-notch. Added to my favorites!', date: '2 days ago' },
+        { author: 'AcousticSoul', text: 'Perfect tune for studying or relaxing. Thanks for compiling this.', date: '1 week ago' },
+        { author: 'VibeStation', text: 'An absolute masterpiece! Loop button is active.', date: '2 weeks ago' }
+      ];
+      return {
+        ...prev,
+        [songId]: [newComment, ...existing]
+      };
+    });
+  };
+
+  // RECOMMENDATIONS ENGINE
+  useEffect(() => {
+    if (activeTrack) {
+      fetchRecommendations(activeTrack);
+    }
+  }, [activeTrack, mockMode]);
+
+  const fetchRecommendations = async (track) => {
+    const cleanTitle = track.title
+      .replace(/[^\w\s]/gi, '')
+      .split(' ')
+      .slice(0, 3)
+      .join(' ');
+
+    if (mockMode) {
+      const filtered = MOCK_TRENDING_VIDEOS.filter((v) => v.id !== track.id);
+      setRecommendations(filtered.slice(0, 5));
+      return;
+    }
+
+    try {
+      const response = await axios.get('https://www.googleapis.com/youtube/v3/search', {
+        params: {
+          part: 'snippet',
+          q: `${cleanTitle} music`,
+          type: 'video',
+          videoCategoryId: '10',
+          maxResults: 5,
+          key: API_KEY,
+        },
+      });
+
+      const videoIds = response.data.items.map((item) => item.id.videoId).join(',');
+      if (!videoIds) {
+        setRecommendations([]);
+        return;
+      }
+
+      const statsResponse = await axios.get('https://www.googleapis.com/youtube/v3/videos', {
+        params: {
+          part: 'snippet,statistics,contentDetails',
+          id: videoIds,
+          key: API_KEY,
+        },
+      });
+
+      const recs = statsResponse.data.items.map((item) => ({
+        id: item.id,
+        title: item.snippet.title,
+        thumbnail: item.snippet.thumbnails.medium?.url || item.snippet.thumbnails.default?.url,
+        channelTitle: item.snippet.channelTitle,
+        publishedAt: item.snippet.publishedAt,
+        duration: parseISODuration(item.contentDetails.duration),
+        viewCount: formatViewCount(item.statistics.viewCount),
+        description: item.snippet.description,
+      }));
+
+      setRecommendations(recs);
+    } catch (err) {
+      console.error('Error fetching recommendations:', err);
+      const filtered = MOCK_TRENDING_VIDEOS.filter((v) => v.id !== track.id);
+      setRecommendations(filtered.slice(0, 5));
+    }
+  };
+
+  const handlePlayRecommended = (song) => {
+    setQueue((prev) => {
+      const nextQueue = [...prev];
+      const currentIdx = currentTrackIndex;
+      const existingIdx = nextQueue.findIndex((s) => s.id === song.id);
+      if (existingIdx >= 0) {
+        setCurrentTrackIndex(existingIdx);
+      } else {
+        nextQueue.splice(currentIdx + 1, 0, song);
+        setCurrentTrackIndex(currentIdx + 1);
+      }
+      return nextQueue;
+    });
+    setIsPlaying(true);
+  };
+
+  // PLAYLIST MANAGEMENT HELPERS
+  const handleCreatePlaylist = (name, initialSong = null) => {
+    if (playlists.some((p) => p.name.toLowerCase() === name.toLowerCase())) {
+      alert('Playlist with this name already exists.');
+      return;
+    }
+    const newPlaylist = {
+      name,
+      songs: initialSong ? [initialSong] : []
+    };
+    setPlaylists((prev) => [...prev, newPlaylist]);
+    if (initialSong) {
+      alert(`"${initialSong.title}" added to new playlist "${name}".`);
+    } else {
+      alert(`Playlist "${name}" created.`);
+    }
+  };
+
+  const handleCreatePlaylistPrompt = () => {
+    const name = prompt('Enter new playlist name:');
+    if (name && name.trim()) {
+      handleCreatePlaylist(name.trim());
+    }
+  };
+
+  const handleAddSongToPlaylist = (playlistName, song) => {
+    setPlaylists((prev) =>
+      prev.map((pl) => {
+        if (pl.name === playlistName) {
+          if (pl.songs.some((s) => s.id === song.id)) {
+            alert(`"${song.title}" is already in playlist "${playlistName}".`);
+            return pl;
+          }
+          alert(`"${song.title}" added to playlist "${playlistName}".`);
+          return { ...pl, songs: [...pl.songs, song] };
+        }
+        return pl;
+      })
+    );
+  };
+
+  const handleRemoveFromPlaylist = (playlistName, song) => {
+    setPlaylists((prev) =>
+      prev.map((pl) => {
+        if (pl.name === playlistName) {
+          return { ...pl, songs: pl.songs.filter((s) => s.id !== song.id) };
+        }
+        return pl;
+      })
+    );
+  };
+
+  const handleDeletePlaylist = (playlistName) => {
+    if (window.confirm(`Are you sure you want to delete the playlist "${playlistName}"?`)) {
+      setPlaylists((prev) => prev.filter((p) => p.name !== playlistName));
+      setActiveTab('home');
+    }
+  };
+
+  const handleAddToPlaylist = (song) => {
+    setPlaylistModalSong(song);
+  };
+
   return (
     <div className="app">
       {/* Hidden Player Engine */}
@@ -405,7 +653,7 @@ function App() {
       {/* Top Glassmorphic Navigation Bar */}
       <header className="header">
         <a href="/" className="logo-container" onClick={(e) => { e.preventDefault(); fetchTrending(); setActiveTab('home'); }}>
-          <span className="logo-icon">🎵</span>
+          <span className="logo-icon"><Music size={24} className="logo-icon-svg" /></span>
           <h1 className="logo-text">Vibe<span>Music</span></h1>
         </a>
 
@@ -420,7 +668,8 @@ function App() {
             onClick={() => setMockMode(!mockMode)}
             className={`status-badge ${mockMode ? 'api-mock' : 'api-active'}`}
           >
-            ● {mockMode ? 'Demo Mock Mode' : 'YouTube API Live'}
+            <span className="status-dot">●</span>
+            <span className="status-text">{mockMode ? 'Demo Mock Mode' : 'YouTube API Live'}</span>
           </button>
           
           <button
@@ -428,7 +677,7 @@ function App() {
             className="btn-icon"
             aria-label="Toggle dark/light mode"
           >
-            {theme === 'dark' ? '☀️' : '🌙'}
+            {theme === 'dark' ? <Sun size={18} /> : <Moon size={18} />}
           </button>
         </div>
       </header>
@@ -442,21 +691,21 @@ function App() {
               onClick={() => { setActiveTab('home'); }}
               className={`nav-item ${activeTab === 'home' ? 'active' : ''}`}
             >
-              <span className="nav-icon">🔥</span>
+              <span className="nav-icon"><Flame size={18} /></span>
               <span>Trending</span>
             </button>
             <button
               onClick={() => { setActiveTab('liked'); }}
               className={`nav-item ${activeTab === 'liked' ? 'active' : ''}`}
             >
-              <span className="nav-icon">❤️</span>
+              <span className="nav-icon"><Heart size={18} /></span>
               <span>Liked Songs</span>
             </button>
             <button
               onClick={() => { setActiveTab('history'); }}
               className={`nav-item ${activeTab === 'history' ? 'active' : ''}`}
             >
-              <span className="nav-icon">🕒</span>
+              <span className="nav-icon"><History size={18} /></span>
               <span>Recently Played</span>
             </button>
           </div>
@@ -467,9 +716,45 @@ function App() {
               onClick={() => { setActiveTab('now-playing'); }}
               className={`nav-item ${activeTab === 'now-playing' ? 'active' : ''}`}
             >
-              <span className="nav-icon">💿</span>
+              <span className="nav-icon"><Disc size={18} className={isPlaying ? "spin-slow" : ""} /></span>
               <span>Now Playing</span>
             </button>
+          </div>
+
+          {/* Custom Playlists sidebar section */}
+          <div className="nav-section playlists-section">
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', paddingRight: '8px' }}>
+              <span className="nav-title">Playlists</span>
+              <button 
+                className="clear-btn" 
+                onClick={handleCreatePlaylistPrompt}
+                title="Create Playlist"
+                style={{ padding: '4px', cursor: 'pointer', display: 'flex', alignItems: 'center' }}
+              >
+                <Plus size={14} />
+              </button>
+            </div>
+            {playlists.length === 0 ? (
+              <p style={{ fontSize: '11px', color: 'var(--text-tertiary)', paddingLeft: '12px' }}>
+                No playlists.
+              </p>
+            ) : (
+              playlists.map((pl) => (
+                <button
+                  key={pl.name}
+                  onClick={() => {
+                    setActiveTab(`playlist-${pl.name}`);
+                  }}
+                  className={`nav-item ${activeTab === `playlist-${pl.name}` ? 'active' : ''}`}
+                  style={{ display: 'flex', alignItems: 'center', gap: '12px' }}
+                >
+                  <span className="nav-icon"><ListMusic size={16} /></span>
+                  <span style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                    {pl.name}
+                  </span>
+                </button>
+              ))
+            )}
           </div>
 
           <div className="nav-section history-section">
@@ -493,8 +778,9 @@ function App() {
                     <button
                       className="history-tag-remove"
                       onClick={() => handleRemoveHistoryQuery(item)}
+                      style={{ display: 'flex', alignItems: 'center', justifyContent: 'center' }}
                     >
-                      ×
+                      <X size={10} />
                     </button>
                   </div>
                 ))}
@@ -518,6 +804,44 @@ function App() {
             </div>
           )}
 
+          {/* Search Advanced Filters */}
+          {activeTab === 'home' && searchTerm && (
+            <div className="search-filters-bar">
+              <div className="filter-group">
+                <span className="filter-label">Duration:</span>
+                <select
+                  value={searchDuration}
+                  onChange={(e) => {
+                    setSearchDuration(e.target.value);
+                    searchSongs(searchTerm, e.target.value, searchSort);
+                  }}
+                  className="filter-select"
+                >
+                  <option value="any">Any Duration</option>
+                  <option value="short">Short (&lt; 4 mins)</option>
+                  <option value="medium">Medium (4 - 20 mins)</option>
+                  <option value="long">Long (&gt; 20 mins)</option>
+                </select>
+              </div>
+              <div className="filter-group">
+                <span className="filter-label">Sort By:</span>
+                <select
+                  value={searchSort}
+                  onChange={(e) => {
+                    setSearchSort(e.target.value);
+                    searchSongs(searchTerm, searchDuration, e.target.value);
+                  }}
+                  className="filter-select"
+                >
+                  <option value="relevance">Relevance</option>
+                  <option value="viewCount">Views</option>
+                  <option value="date">Upload Date</option>
+                  <option value="rating">Rating</option>
+                </select>
+              </div>
+            </div>
+          )}
+
           <div className="page-title-section">
             <div>
               <h2 className="page-title">
@@ -525,19 +849,49 @@ function App() {
                 {activeTab === 'liked' && 'Liked Songs'}
                 {activeTab === 'history' && 'Recently Played'}
                 {activeTab === 'now-playing' && 'Player Console'}
+                {activeTab.startsWith('playlist-') && activeTab.substring(9)}
               </h2>
               <p className="page-subtitle">
                 {activeTab === 'home' && `${songs.length} audio tracks loaded`}
                 {activeTab === 'liked' && `${likedSongs.length} songs saved`}
                 {activeTab === 'history' && `${playHistory.length} songs played`}
                 {activeTab === 'now-playing' && (activeTrack ? `Playing "${activeTrack.title}"` : 'Idle')}
+                {activeTab.startsWith('playlist-') && `${playlists.find(p => `playlist-${p.name}` === activeTab)?.songs.length || 0} songs`}
               </p>
             </div>
+
+            {activeTab.startsWith('playlist-') && (
+              <div className="playlist-actions" style={{ display: 'flex', gap: '8px' }}>
+                <button
+                  className="btn-song-action"
+                  onClick={() => {
+                    const pl = playlists.find(p => `playlist-${p.name}` === activeTab);
+                    if (pl && pl.songs.length > 0) {
+                      setQueue(pl.songs);
+                      setCurrentTrackIndex(0);
+                      setIsPlaying(true);
+                    } else {
+                      alert('Playlist is empty.');
+                    }
+                  }}
+                  style={{ backgroundColor: 'var(--accent-red)', color: 'white', border: '1px solid var(--accent-red)' }}
+                >
+                  Play All
+                </button>
+                <button
+                  className="btn-song-action"
+                  onClick={() => handleDeletePlaylist(activeTab.substring(9))}
+                  style={{ color: 'var(--accent-red)', border: '1px solid var(--border-color)' }}
+                >
+                  Delete Playlist
+                </button>
+              </div>
+            )}
           </div>
 
           {error && (
             <div className="info-box error-container">
-              <div className="info-icon">⚠️</div>
+              <div className="info-icon"><AlertTriangle size={36} /></div>
               <h2>YouTube API Status</h2>
               <p>{error}</p>
               {mockMode === false && (
@@ -557,12 +911,16 @@ function App() {
                 onPlayQueueItem={handlePlayQueueItem}
                 onRemoveQueueItem={handleRemoveQueueItem}
                 onClearQueue={handleClearQueue}
+                comments={activeTrack ? getCommentsForSong(activeTrack.id) : []}
+                onAddComment={handleAddComment}
+                recommendations={recommendations}
+                onPlayRecommended={handlePlayRecommended}
               />
             ) : (
               <div>
                 {activeTab === 'liked' && likedSongs.length === 0 && (
                   <div className="info-box">
-                    <div className="info-icon">❤️</div>
+                    <div className="info-icon"><Heart size={44} /></div>
                     <h2>Your liked songs will appear here</h2>
                     <p>Click the heart icon on any song list row to add it to your favorites.</p>
                   </div>
@@ -570,19 +928,29 @@ function App() {
 
                 {activeTab === 'history' && playHistory.length === 0 && (
                   <div className="info-box">
-                    <div className="info-icon">🕒</div>
+                    <div className="info-icon"><History size={44} /></div>
                     <h2>No listening history</h2>
                     <p>Tracks you listen to will accumulate here as you play them.</p>
                   </div>
                 )}
 
+                {activeTab.startsWith('playlist-') && (playlists.find(p => `playlist-${p.name}` === activeTab)?.songs.length === 0) && (
+                  <div className="info-box">
+                    <div className="info-icon"><ListMusic size={44} /></div>
+                    <h2>Playlist is empty</h2>
+                    <p>Search for songs and add them to this playlist using the "+" button.</p>
+                  </div>
+                )}
+
                 {((activeTab === 'home' && songs.length > 0) ||
                   (activeTab === 'liked' && likedSongs.length > 0) ||
-                  (activeTab === 'history' && playHistory.length > 0)) && (
+                  (activeTab === 'history' && playHistory.length > 0) ||
+                  (activeTab.startsWith('playlist-') && (playlists.find(p => `playlist-${p.name}` === activeTab)?.songs.length > 0))) && (
                   <SongList
                     songs={
                       activeTab === 'liked' ? likedSongs :
                       activeTab === 'history' ? playHistory :
+                      activeTab.startsWith('playlist-') ? (playlists.find(p => `playlist-${p.name}` === activeTab)?.songs || []) :
                       songs
                     }
                     onSelectSong={handleSongSelect}
@@ -591,6 +959,8 @@ function App() {
                     onLikeToggle={handleLikeToggle}
                     likedSongIds={likedSongs.map((s) => s.id)}
                     loading={loading}
+                    onAddToPlaylist={handleAddToPlaylist}
+                    onRemoveFromPlaylist={activeTab.startsWith('playlist-') ? (song) => handleRemoveFromPlaylist(activeTab.substring(9), song) : null}
                   />
                 )}
               </div>
@@ -598,6 +968,51 @@ function App() {
           </div>
         </main>
       </div>
+
+
+
+      {/* Add Song to Playlist Select Modal */}
+      {playlistModalSong && (
+        <div className="playlist-modal-overlay" onClick={() => setPlaylistModalSong(null)}>
+          <div className="playlist-modal-content" onClick={(e) => e.stopPropagation()}>
+            <div className="playlist-modal-header">
+              <h3>Add to Playlist</h3>
+              <button className="close-modal-btn" onClick={() => setPlaylistModalSong(null)} style={{ display: 'flex', alignItems: 'center' }}>
+                <X size={16} />
+              </button>
+            </div>
+            <div className="playlist-modal-list">
+              {playlists.map((pl) => (
+                <button
+                  key={pl.name}
+                  className="playlist-modal-item"
+                  onClick={() => {
+                    handleAddSongToPlaylist(pl.name, playlistModalSong);
+                    setPlaylistModalSong(null);
+                  }}
+                >
+                  <ListMusic size={14} />
+                  <span>{pl.name}</span>
+                </button>
+              ))}
+            </div>
+            <div className="playlist-modal-footer">
+              <button
+                className="btn-create-playlist-modal"
+                onClick={() => {
+                  const name = prompt('Enter playlist name:');
+                  if (name && name.trim()) {
+                    handleCreatePlaylist(name.trim(), playlistModalSong);
+                    setPlaylistModalSong(null);
+                  }
+                }}
+              >
+                + Create New Playlist
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
 
       {/* Persistent Audio Bottom Player */}
       <MusicControls

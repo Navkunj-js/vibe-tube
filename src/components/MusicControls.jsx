@@ -1,4 +1,17 @@
 import React, { useRef } from 'react';
+import {
+  Play,
+  Pause,
+  SkipForward,
+  SkipBack,
+  Shuffle,
+  Repeat,
+  Volume2,
+  Volume1,
+  VolumeX,
+  ListMusic,
+  Heart
+} from 'lucide-react';
 import './MusicControls.css';
 
 function MusicControls({
@@ -43,6 +56,12 @@ function MusicControls({
 
   const progressPercent = durationSeconds > 0 ? (playedSeconds / durationSeconds) * 100 : 0;
 
+  const renderVolumeIcon = () => {
+    if (isMuted || volume === 0) return <VolumeX size={18} />;
+    if (volume < 0.5) return <Volume1 size={18} />;
+    return <Volume2 size={18} />;
+  };
+
   return (
     <div className="music-controls-bar">
       {/* Left Column: Track Meta details */}
@@ -64,7 +83,11 @@ function MusicControls({
                 className={`controls-like-btn ${isLiked ? 'liked' : ''}`}
                 title={isLiked ? 'Remove from Liked' : 'Add to Liked'}
               >
-                {isLiked ? '❤️' : '♡'}
+                <Heart
+                  size={16}
+                  fill={isLiked ? 'var(--accent-red)' : 'none'}
+                  color={isLiked ? 'var(--accent-red)' : 'currentColor'}
+                />
               </button>
             )}
           </>
@@ -83,27 +106,31 @@ function MusicControls({
             className={`btn-ctrl ${isShuffled ? 'active' : ''}`}
             title="Shuffle"
           >
-            🔀
+            <Shuffle size={16} />
           </button>
           <button onClick={onSkipPrevious} className="btn-ctrl" title="Previous">
-            ⏮️
+            <SkipBack size={18} />
           </button>
           <button
             onClick={onPlayPauseToggle}
             className="btn-ctrl btn-play-pause"
             title={isPlaying ? 'Pause' : 'Play'}
           >
-            {isPlaying ? '⏸️' : '▶️'}
+            {isPlaying ? (
+              <Pause size={20} fill="currentColor" />
+            ) : (
+              <Play size={20} fill="currentColor" style={{ marginLeft: '2px' }} />
+            )}
           </button>
           <button onClick={onSkipNext} className="btn-ctrl" title="Next">
-            ⏭️
+            <SkipForward size={18} />
           </button>
           <button
             onClick={onLoopToggle}
             className={`btn-ctrl ${isLooping ? 'active' : ''}`}
             title="Repeat/Loop"
           >
-            🔁
+            <Repeat size={16} />
           </button>
         </div>
 
@@ -135,7 +162,8 @@ function MusicControls({
             className={`btn-queue ${showQueue ? 'active' : ''}`}
             title="Play Queue"
           >
-            Queue 🗒️
+            <ListMusic size={16} style={{ marginRight: '6px' }} />
+            <span>Queue</span>
           </button>
         )}
 
@@ -143,10 +171,10 @@ function MusicControls({
           <button
             onClick={onMuteToggle}
             className="btn-ctrl"
-            style={{ width: '24px', height: '24px', fontSize: '14px' }}
+            style={{ width: '24px', height: '24px' }}
             title={isMuted ? 'Unmute' : 'Mute'}
           >
-            {isMuted || volume === 0 ? '🔇' : '🔊'}
+            {renderVolumeIcon()}
           </button>
           <input
             type="range"

@@ -96,6 +96,33 @@
   cursor: pointer;
 }
 
+.status-dot {
+  font-size: 10px;
+  display: inline-block;
+  animation: pulse-dot 2s infinite ease-in-out;
+}
+
+@keyframes pulse-dot {
+  0% {
+    transform: scale(0.9);
+    opacity: 0.6;
+  }
+  50% {
+    transform: scale(1.3);
+    opacity: 1;
+  }
+  100% {
+    transform: scale(0.9);
+    opacity: 0.6;
+  }
+}
+
+.logo-icon-svg {
+  color: var(--accent-red);
+  filter: drop-shadow(0 0 8px var(--accent-red-glow));
+  vertical-align: middle;
+}
+
 /* App Main Panels */
 .app-container {
   display: flex;
@@ -437,6 +464,9 @@
 
   .nav-icon {
     font-size: 20px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
   }
   
   .nav-item:hover {
@@ -450,5 +480,275 @@
   
   .main-content {
     padding: 16px 16px 32px 16px;
+  }
+
+  /* Collapse API badge details to a simple indicator dot on tablet/mobile */
+  .status-badge .status-text {
+    display: none;
+  }
+  
+  .status-badge {
+    padding: 6px;
+    border-radius: 50%;
+    width: 28px;
+    height: 28px;
+    justify-content: center;
+    display: inline-flex;
+  }
+
+  .status-dot {
+    margin: 0;
+  }
+
+  .header {
+    padding: 10px 16px;
+  }
+}
+
+@media (max-width: 480px) {
+  .logo-text {
+    display: none; /* Hide branding text to let search bar expand */
+  }
+  
+  .header {
+    padding: 8px 12px;
+  }
+
+  /* Hide the status badge completely on small phone viewports to prevent line-wrapping */
+  .status-badge {
+    display: none !important;
+  }
+  
+  .header-actions {
+    gap: 8px;
+  }
+}
+
+/* Search Advanced Filter Bar */
+.search-filters-bar {
+  display: flex;
+  gap: 16px;
+  background-color: var(--bg-secondary);
+  border: 1px solid var(--border-color);
+  padding: 10px 16px;
+  border-radius: var(--border-radius-md);
+  margin-bottom: 20px;
+  align-items: center;
+  box-shadow: var(--shadow-sm);
+}
+
+.filter-group {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.filter-label {
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--text-secondary);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.filter-select {
+  background-color: var(--bg-tertiary);
+  color: var(--text-primary);
+  border: 1px solid var(--border-color);
+  border-radius: var(--border-radius-sm);
+  padding: 6px 10px;
+  font-size: 12.5px;
+  outline: none;
+  cursor: pointer;
+  transition: var(--transition-fast);
+}
+
+.filter-select:focus {
+  border-color: var(--text-tertiary);
+  background-color: var(--bg-secondary);
+}
+
+/* Playlist Add Modal Dialog */
+.playlist-modal-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background-color: rgba(0, 0, 0, 0.6);
+  backdrop-filter: blur(4px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 500;
+}
+
+.playlist-modal-content {
+  background-color: var(--bg-secondary);
+  border: 1px solid var(--border-color);
+  border-radius: var(--border-radius-lg);
+  width: 320px;
+  box-shadow: var(--shadow-lg);
+  overflow: hidden;
+  animation: modal-fade-in 0.2s ease;
+}
+
+@keyframes modal-fade-in {
+  from { opacity: 0; transform: scale(0.95); }
+  to { opacity: 1; transform: scale(1); }
+}
+
+.playlist-modal-header {
+  padding: 16px;
+  border-bottom: 1px solid var(--border-color);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.playlist-modal-header h3 {
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.close-modal-btn {
+  color: var(--text-tertiary);
+}
+
+.close-modal-btn:hover {
+  color: var(--text-primary);
+}
+
+.playlist-modal-list {
+  max-height: 200px;
+  overflow-y: auto;
+  padding: 10px 0;
+}
+
+.playlist-modal-item {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 20px;
+  font-size: 13.5px;
+  color: var(--text-secondary);
+  transition: var(--transition-fast);
+}
+
+.playlist-modal-item:hover {
+  background-color: var(--bg-tertiary);
+  color: var(--text-primary);
+}
+
+.playlist-modal-footer {
+  padding: 16px;
+  border-top: 1px solid var(--border-color);
+}
+
+.btn-create-playlist-modal {
+  width: 100%;
+  padding: 10px;
+  background-color: var(--bg-tertiary);
+  border: 1px dashed var(--border-color);
+  color: var(--text-primary);
+  font-weight: 600;
+  font-size: 13px;
+  border-radius: var(--border-radius-md);
+  transition: var(--transition-fast);
+}
+
+.btn-create-playlist-modal:hover {
+  border-color: var(--text-tertiary);
+  background-color: var(--card-hover-bg);
+}
+
+/* Floating PIP Player overlay block */
+.floating-pip-player {
+  position: fixed;
+  bottom: 105px; /* Above the music controls bar (height 90px + 15px margin) */
+  right: 24px;
+  width: 280px;
+  height: 200px; /* 42px header + 158px video body */
+  background-color: var(--bg-secondary);
+  border: 1px solid var(--border-color);
+  border-radius: var(--border-radius-md);
+  box-shadow: var(--shadow-lg);
+  overflow: hidden;
+  z-index: 300;
+  display: flex;
+  flex-direction: column;
+  animation: pip-slide-in 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
+}
+
+@keyframes pip-slide-in {
+  from { transform: translateY(50px); opacity: 0; }
+  to { transform: translateY(0); opacity: 1; }
+}
+
+.pip-header {
+  height: 42px;
+  background-color: var(--bg-tertiary);
+  border-bottom: 1px solid var(--border-color);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 12px;
+  flex-shrink: 0;
+}
+
+.pip-title {
+  font-size: 11.5px;
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 180px;
+  color: var(--text-primary);
+}
+
+.pip-actions button {
+  padding: 4px;
+  color: var(--text-secondary);
+  border-radius: 4px;
+}
+
+.pip-actions button:hover {
+  background-color: var(--border-color);
+  color: var(--text-primary);
+}
+
+.pip-body {
+  flex: 1;
+  background-color: black;
+  position: relative;
+  pointer-events: none;
+}
+
+/* Make ReactPlayer fit exactly inside PIP body */
+.pip-body iframe,
+.pip-body video,
+.pip-body > div {
+  width: 100% !important;
+  height: 100% !important;
+}
+
+@media (max-width: 768px) {
+  .floating-pip-player {
+    bottom: 135px; /* Above mobile controls bar (60px bottom nav + 64px player bar + 11px spacer) */
+    right: 12px;
+    width: 200px;
+    height: 150px;
+  }
+  .pip-title {
+    max-width: 110px;
+  }
+  .search-filters-bar {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 8px;
+  }
+  .filter-group {
+    justify-content: space-between;
   }
 }

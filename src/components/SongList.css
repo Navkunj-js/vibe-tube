@@ -164,4 +164,51 @@
   .col-views {
     display: none; /* Hide views column on small screens */
   }
+
+  .song-table th,
+  .song-table td {
+    padding: 8px 10px;
+  }
+
+  .col-index {
+    width: 32px;
+  }
+
+  .col-actions {
+    width: 80px;
+  }
+
+  .btn-song-action {
+    padding: 6px;
+    border-radius: 50%;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 30px;
+    height: 30px;
+  }
+
+  .btn-song-action span {
+    display: none;
+  }
+
+  .btn-song-action svg {
+    margin-right: 0 !important;
+  }
+}
+
+@media (max-width: 480px) {
+  .col-duration {
+    display: none; /* Hide duration as well on extremely narrow phone screens */
+  }
+  
+  .col-title-art {
+    width: 36px;
+    height: 36px;
+  }
+  
+  .col-title-name {
+    font-size: 13px;
+    max-width: 140px; /* Prevent long titles from expanding the page width */
+  }
 }

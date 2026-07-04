@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
+import { Search, X, Clock } from 'lucide-react';
 import './SearchBar.css';
 
 function SearchBar({ onSearch, searchHistory = [], onRemoveHistoryItem }) {
@@ -38,7 +39,9 @@ function SearchBar({ onSearch, searchHistory = [], onRemoveHistoryItem }) {
   return (
     <div className="search-bar-container" ref={containerRef}>
       <form className="search-bar" onSubmit={handleSubmit}>
-        <div className="search-icon">🔍</div>
+        <div className="search-icon">
+          <Search size={18} />
+        </div>
         <input
           type="text"
           placeholder="Search for videos..."
@@ -57,7 +60,7 @@ function SearchBar({ onSearch, searchHistory = [], onRemoveHistoryItem }) {
             onClick={handleClear}
             aria-label="Clear search"
           >
-            ✕
+            <X size={16} />
           </button>
         )}
         <button type="submit" className="search-button">
@@ -76,7 +79,7 @@ function SearchBar({ onSearch, searchHistory = [], onRemoveHistoryItem }) {
                   className="suggestion-text-container"
                   onClick={() => handleSuggestionClick(item)}
                 >
-                  <span className="suggestion-icon">🕒</span>
+                  <span className="suggestion-icon"><Clock size={14} /></span>
                   <span>{item}</span>
                 </button>
                 {onRemoveHistoryItem && (

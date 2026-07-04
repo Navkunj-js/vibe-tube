@@ -1,4 +1,5 @@
 import React from 'react';
+import { Volume2, Plus, Heart, ListPlus, Trash2 } from 'lucide-react';
 import './SongList.css';
 
 function SongList({
@@ -9,6 +10,8 @@ function SongList({
   onLikeToggle,
   likedSongIds = [],
   loading,
+  onAddToPlaylist,
+  onRemoveFromPlaylist,
 }) {
   if (loading) {
     return (
@@ -31,7 +34,7 @@ function SongList({
                 </td>
                 <td>
                   <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
-                    <div className="skeleton-image skeleton" />
+                     <div className="skeleton-image skeleton" />
                     <div>
                       <div className="skeleton-text skeleton-title-meta skeleton" />
                       <div className="skeleton-text skeleton-artist-meta skeleton" />
@@ -87,7 +90,11 @@ function SongList({
                 onClick={() => onSelectSong(song)}
               >
                 <td className="col-index">
-                  {isActive ? '🔊' : index + 1}
+                  {isActive ? (
+                    <Volume2 size={16} className="active-playing-icon" />
+                  ) : (
+                    index + 1
+                  )}
                 </td>
                 <td>
                   <div className="col-title">
@@ -111,7 +118,18 @@ function SongList({
                       onClick={() => onAddToQueue(song)}
                       title="Add to queue"
                     >
-                      ➕ Queue
+                      <Plus size={14} style={{ marginRight: '4px' }} />
+                      <span>Queue</span>
+                    </button>
+                  )}
+                  {onAddToPlaylist && (
+                    <button
+                      className="btn-song-action"
+                      onClick={() => onAddToPlaylist(song)}
+                      title="Add to playlist"
+                    >
+                      <ListPlus size={15} style={{ marginRight: '4px' }} />
+                      <span>Add Playlist</span>
                     </button>
                   )}
                   {onLikeToggle && (
@@ -120,7 +138,20 @@ function SongList({
                       onClick={() => onLikeToggle(song)}
                       title={isLiked ? 'Remove from Liked' : 'Add to Liked'}
                     >
-                      {isLiked ? '❤️' : '♡'}
+                      <Heart
+                        size={16}
+                        fill={isLiked ? 'var(--accent-red)' : 'none'}
+                        color={isLiked ? 'var(--accent-red)' : 'currentColor'}
+                      />
+                    </button>
+                  )}
+                  {onRemoveFromPlaylist && (
+                    <button
+                      className="btn-song-action btn-remove-playlist"
+                      onClick={() => onRemoveFromPlaylist(song)}
+                      title="Remove from playlist"
+                    >
+                      <Trash2 size={15} color="var(--accent-red)" />
                     </button>
                   )}
                 </td>
