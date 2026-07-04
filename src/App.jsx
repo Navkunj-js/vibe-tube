@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useRef } from 'react';
 import axios from 'axios';
-import { Music, Sun, Moon, Flame, Heart, History, Disc, X, AlertTriangle, ListMusic, ListPlus, Maximize2, Plus } from 'lucide-react';
+import { Music, Sun, Moon, Flame, Heart, History, Disc, X, AlertTriangle, ListMusic, ListPlus, Maximize2, Plus, Download } from 'lucide-react';
 import './App.css';
 import SearchBar from './components/SearchBar';
 import SongList from './components/SongList';
@@ -65,6 +65,7 @@ function App() {
   const [searchDuration, setSearchDuration] = useState('any'); // any, short, medium, long
   const [searchSort, setSearchSort] = useState('relevance'); // relevance, viewCount, date, rating
   const [recommendations, setRecommendations] = useState([]);
+  const [deferredPrompt, setDeferredPrompt] = useState(null);
   const [playlistModalSong, setPlaylistModalSong] = useState(null);
 
   const playerRef = useRef(null);
@@ -635,6 +636,28 @@ function App() {
     setPlaylistModalSong(song);
   };
 
+  // Listen for PWA installation prompts
+  useEffect(() => {
+    const handleBeforeInstall = (e) => {
+      e.preventDefault();
+      setDeferredPrompt(e);
+    };
+    window.addEventListener('beforeinstallprompt', handleBeforeInstall);
+    return () => window.removeEventListener('beforeinstallprompt', handleBeforeInstall);
+  }, []);
+
+  const handleInstallApp = async () => {
+    if (deferredPrompt) {
+      deferredPrompt.prompt();
+      const { outcome } = await deferredPrompt.userChoice;
+      if (outcome === 'accepted') {
+        setDeferredPrompt(null);
+      }
+    } else {
+      alert('To install this app on iOS Safari: tap the Share button and select "Add to Home Screen". On other browsers, check your menu for "Install App" or "Add to Home Screen".');
+    }
+  };
+
   // HTML5 Media Session API Integration for mobile OS background / lockscreen control
   useEffect(() => {
     if ('mediaSession' in navigator && activeTrack) {
@@ -832,6 +855,34 @@ function App() {
                 ))}
               </div>
             )}
+          </div>
+
+          {/* PWA Install Button */}
+          <div className="nav-section install-section" style={{ marginTop: 'auto', paddingTop: '20px', borderTop: '1px solid var(--border-color)' }}>
+            <button
+              className="btn-install-app"
+              onClick={handleInstallApp}
+              style={{
+                width: '100%',
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                gap: '10px',
+                padding: '12px',
+                backgroundColor: 'var(--accent-red)',
+                color: 'white',
+                border: 'none',
+                borderRadius: 'var(--border-radius-md)',
+                fontWeight: '700',
+                fontSize: '13px',
+                cursor: 'pointer',
+                transition: 'var(--transition-fast)',
+                boxShadow: '0 4px 12px rgba(255, 59, 48, 0.3)'
+              }}
+            >
+              <Download size={16} />
+              <span>Install VibeMusic App</span>
+            </button>
           </div>
         </aside>
 

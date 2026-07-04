@@ -752,3 +752,18 @@
     justify-content: space-between;
   }
 }
+
+/* PWA Install Button Hover Effects */
+.btn-install-app {
+  transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1) !important;
+}
+
+.btn-install-app:hover {
+  background-color: #ff4d43 !important;
+  transform: translateY(-2px);
+  box-shadow: 0 6px 16px rgba(255, 59, 48, 0.5) !important;
+}
+
+.btn-install-app:active {
+  transform: translateY(0);
+}
