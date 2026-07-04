@@ -635,6 +635,52 @@ function App() {
     setPlaylistModalSong(song);
   };
 
+  // HTML5 Media Session API Integration for mobile OS background / lockscreen control
+  useEffect(() => {
+    if ('mediaSession' in navigator && activeTrack) {
+      // Decode HTML entities if any in title
+      const txt = document.createElement('textarea');
+      txt.innerHTML = activeTrack.title;
+      const cleanTitle = txt.value;
+
+      navigator.mediaSession.metadata = new window.MediaMetadata({
+        title: cleanTitle,
+        artist: activeTrack.channelTitle || 'VibeMusic',
+        artwork: [
+          { src: activeTrack.thumbnail, sizes: '96x96', type: 'image/png' },
+          { src: activeTrack.thumbnail, sizes: '128x128', type: 'image/png' },
+          { src: activeTrack.thumbnail, sizes: '192x192', type: 'image/png' },
+          { src: activeTrack.thumbnail, sizes: '256x256', type: 'image/png' },
+          { src: activeTrack.thumbnail, sizes: '384x384', type: 'image/png' },
+          { src: activeTrack.thumbnail, sizes: '512x512', type: 'image/png' },
+        ]
+      });
+    }
+  }, [activeTrack]);
+
+  useEffect(() => {
+    if ('mediaSession' in navigator) {
+      navigator.mediaSession.playbackState = isPlaying ? 'playing' : 'paused';
+    }
+  }, [isPlaying]);
+
+  useEffect(() => {
+    if ('mediaSession' in navigator && queue.length > 0) {
+      navigator.mediaSession.setActionHandler('play', () => setIsPlaying(true));
+      navigator.mediaSession.setActionHandler('pause', () => setIsPlaying(false));
+      navigator.mediaSession.setActionHandler('previoustrack', handleSkipPrevious);
+      navigator.mediaSession.setActionHandler('nexttrack', handleSkipNext);
+    }
+    return () => {
+      if ('mediaSession' in navigator) {
+        navigator.mediaSession.setActionHandler('play', null);
+        navigator.mediaSession.setActionHandler('pause', null);
+        navigator.mediaSession.setActionHandler('previoustrack', null);
+        navigator.mediaSession.setActionHandler('nexttrack', null);
+      }
+    };
+  }, [queue, currentTrackIndex]);
+
   return (
     <div className="app">
       {/* Hidden Player Engine */}
